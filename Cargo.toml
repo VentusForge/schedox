@@ -1,0 +1,26 @@
+[package]
+name = "schedox"
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+description = "Schedule and run ephemeral Docker containers via cron and automatically report execution status."
+license = "MIT"
+
+[dependencies]
+bollard = { version = "0.22", default-features = false, features = ["pipe", "http"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+chrono-tz = "0.10"
+croner = "5"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["fmt"] }
+uuid = { version = "1", features = ["v4"] }
+
+[profile.release]
+lto = "thin"
+strip = true
+codegen-units = 1

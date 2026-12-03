@@ -1,0 +1,57 @@
+name: jobs
+
+services:
+  socket-proxy:
+    image: tecnativa/docker-socket-proxy:lts
+    environment:
+      CONTAINERS: 1
+      # Tecnativa rejects non-GET requests before it evaluates ALLOW_START.
+      # POST=1 is therefore required and applies to every enabled API section.
+      POST: 1
+      EVENTS: 0
+      EXEC: 0
+      IMAGES: 0
+      NETWORKS: 0
+      VOLUMES: 0
+      SERVICES: 0
+      SWARM: 0
+      SYSTEM: 0
+      INFO: 0
+      PING: 1
+      VERSION: 1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - schedox
+    restart: unless-stopped
+
+  schedox:
+    build: .
+    image: schedox:local
+    environment:
+      DOCKER_HOST: tcp://socket-proxy:2375
+      HEALTHCHECKS_BASE_URL: ${HEALTHCHECKS_BASE_URL:-https://healthchecks.io}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      TZ: ${TZ:-Europe/Berlin}
+    depends_on:
+      - socket-proxy
+    networks:
+      - default
+      - schedox
+    restart: unless-stopped
+
+  backup:
+    image: alpine:3.24
+    command: ["sh", "-c", "echo backup ok"]
+    restart: "no"
+    profiles: ["cron"]
+    labels:
+      schedox.enabled: "true"
+      schedox.schedule: "0 3 * * *"
+      schedox.hcio_uuid: ${HCIO_UUID:-}
+    networks:
+      - default
+
+networks:
+  schedox:
+    internal: true
